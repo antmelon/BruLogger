@@ -3,7 +3,7 @@ import LegalPage, { LegalSection } from '../../components/LegalPage';
 // The App Store's required support URL (https://brulogger.com/support). Keep the answers true to
 // the app: when sign-in options or platforms change, update them here too.
 
-const UPDATED = 'October 12, 2026';
+const UPDATED = 'November 30, 2026';
 
 const INTRO = [
   'Need help with BruLogger, or found something broken? Email support@brulogger.com and you\'ll usually hear back within a few days.',
@@ -41,7 +41,10 @@ const SECTIONS: LegalSection[] = [
   },
   {
     heading: 'Can I get a copy of my data?',
-    paragraphs: ['Email privacy@brulogger.com and we\'ll send you everything we have.'],
+    paragraphs: [
+      'Yes. Go to Profile and choose Export Brews for a spreadsheet of every brew and its coffee, which opens in Numbers, Excel or Google Sheets.',
+      'Photos aren\'t in it. For those, or for everything else we have about you, email privacy@brulogger.com.',
+    ],
   },
   {
     heading: 'How do I delete my account?',

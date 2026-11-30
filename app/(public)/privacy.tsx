@@ -5,7 +5,7 @@ import LegalPage, { LegalSection } from '../../components/LegalPage';
 // before shipping anything that collects something new (AI photo parsing, another sign-in
 // provider).
 
-const UPDATED = 'October 14, 2026';
+const UPDATED = 'November 30, 2026';
 
 const INTRO = [
   'BruLogger is a coffee journal. This policy explains what BruLogger stores about you, why, who else handles it, and how to delete it.',
@@ -75,7 +75,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: 'Your rights',
     paragraphs: [
-      'You can see, change and delete your brews in the app at any time. For a copy of everything we have about you, or anything else about your data, email privacy@brulogger.com and we\'ll reply within 30 days.',
+      'You can see, change and delete your brews in the app at any time. To download them, go to Profile and choose Export Brews: you get a spreadsheet of every brew and its coffee. For a copy of everything else we have about you, including your photos, or anything else about your data, email privacy@brulogger.com and we\'ll reply within 30 days.',
       'Depending on where you live (for example the EU, the UK or California), the law may give you more rights over your data. We honor these requests from everyone, wherever they live. You can also complain to your local data protection authority.',
     ],
   },
