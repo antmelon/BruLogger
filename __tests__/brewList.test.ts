@@ -1,4 +1,4 @@
-import { activeFilterCount, DEFAULT_FILTERS, filterBrews, SortBy } from '../lib/brewList';
+import { activeFilterCount, clearFilters, DEFAULT_FILTERS, filterBrews, SORT_OPTIONS, SortBy } from '../lib/brewList';
 import { Brew, Coffee } from '../types';
 import { BASE_BREW, BASE_COFFEE } from './fixtures';
 
@@ -56,5 +56,22 @@ describe('activeFilterCount', () => {
     expect(activeFilterCount({
       ...DEFAULT_FILTERS, method: 'Espresso', roast: 'Dark', minRating: 4, sortBy: 'oldest',
     })).toBe(4);
+  });
+});
+
+describe('clearFilters', () => {
+  it('resets the filter panel but keeps the search', () => {
+    const filters = { query: 'kenya', method: 'Espresso' as const, roast: 'Dark' as const, minRating: 4, sortBy: 'oldest' as const };
+    expect(clearFilters(filters)).toEqual({ ...DEFAULT_FILTERS, query: 'kenya' });
+    expect(activeFilterCount(clearFilters(filters))).toBe(0);
+  });
+});
+
+describe('SORT_OPTIONS', () => {
+  it('offers every sort once, starting with the default', () => {
+    const sorts = SORT_OPTIONS.map(([sort]) => sort);
+    expect(sorts[0]).toBe(DEFAULT_FILTERS.sortBy);
+    expect(new Set(sorts)).toEqual(new Set<SortBy>(['newest', 'oldest', 'top_rated', 'name']));
+    expect(SORT_OPTIONS.map(([, label]) => label)).toEqual(['Newest', 'Oldest', 'Top Rated', 'Name A–Z']);
   });
 });

@@ -16,6 +16,16 @@ export const DEFAULT_FILTERS: BrewFilters = {
   query: '', method: null, roast: null, minRating: null, sortBy: 'newest',
 };
 
+/** The sorts the filter panel offers, with their labels, the default first. */
+export const SORT_OPTIONS: [SortBy, string][] = [
+  ['newest', 'Newest'], ['oldest', 'Oldest'], ['top_rated', 'Top Rated'], ['name', 'Name A–Z'],
+];
+
+/** "Clear all filters": everything in the filter panel back to its default, keeping the search. */
+export function clearFilters(filters: BrewFilters): BrewFilters {
+  return { ...DEFAULT_FILTERS, query: filters.query };
+}
+
 export function filterBrews(brews: Brew[], filters: BrewFilters): Brew[] {
   const q = filters.query.trim().toLowerCase();
   const result = brews.filter((b) => {

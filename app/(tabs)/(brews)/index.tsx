@@ -1,34 +1,14 @@
 import { useState, useMemo } from 'react';
-import {
-  View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, TextInput, ScrollView,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BREW_METHODS, ROAST_LEVELS } from '../../../types';
 import { colors, shadows } from '../../../lib/theme';
 import { NO_BREWS, useBrews } from '../../../lib/brewQueries';
-import { activeFilterCount, BrewFilters, DEFAULT_FILTERS, filterBrews } from '../../../lib/brewList';
+import { activeFilterCount, BrewFilters, clearFilters, DEFAULT_FILTERS, filterBrews } from '../../../lib/brewList';
 import { CoffeeIcon, SearchIcon } from '../../../components/icons';
 import BrewCard from '../../../components/BrewCard';
 import { LoadingScreen } from '../../../components/ScreenStates';
-
-/** One choice in a filter group; tapping the chosen one again clears it (except Sort By). */
-function FilterPill({
-  label, spokenLabel, active, onPress,
-}: { label: string; spokenLabel?: string; active: boolean; onPress: () => void }) {
-  return (
-    <TouchableOpacity
-      style={[styles.filterPill, active && styles.filterPillActive]}
-      onPress={onPress}
-      activeOpacity={0.7}
-      role="radio"
-      aria-checked={active}
-      aria-label={spokenLabel ?? label}
-      hitSlop={{ top: 8, bottom: 8 }}
-    >
-      <Text style={[styles.filterPillText, active && styles.filterPillTextActive]}>{label}</Text>
-    </TouchableOpacity>
-  );
-}
+import SearchBar from '../../../components/brewList/SearchBar';
+import FilterPanel from '../../../components/brewList/FilterPanel';
 
 export default function BrewsScreen() {
   const router = useRouter();
@@ -40,7 +20,6 @@ export default function BrewsScreen() {
 
   const [filters, setFilters] = useState<BrewFilters>(DEFAULT_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
-  const { query, method, roast, minRating, sortBy } = filters;
 
   function updateFilters(patch: Partial<BrewFilters>) {
     setFilters((f) => ({ ...f, ...patch }));
@@ -55,53 +34,19 @@ export default function BrewsScreen() {
   const filtered = useMemo(() => filterBrews(brews, filters), [brews, filters]);
   const filterCount = activeFilterCount(filters);
 
-  function clearFilters() {
-    setFilters((f) => ({ ...DEFAULT_FILTERS, query: f.query }));
-  }
-
   if (isPending) {
     return <LoadingScreen />;
   }
 
   return (
     <View style={styles.container}>
-      {/* Search bar */}
-      <View style={styles.searchRow}>
-        <View style={styles.searchBox}>
-          <SearchIcon size={16} color={colors.textLight} />
-          <TextInput
-            aria-label="Search brews"
-            style={styles.searchInput}
-            value={query}
-            onChangeText={(text) => updateFilters({ query: text })}
-            placeholder="Search brews..."
-            placeholderTextColor={colors.textLight}
-            clearButtonMode="while-editing"
-          />
-          {query.length > 0 && (
-            <TouchableOpacity
-              onPress={() => updateFilters({ query: '' })}
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              role="button"
-              aria-label="Clear search"
-            >
-              <Text style={styles.clearText}>✕</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-        <TouchableOpacity
-          style={[styles.filterToggle, filterCount > 0 && styles.filterToggleActive]}
-          onPress={() => setShowFilters((v) => !v)}
-          activeOpacity={0.7}
-          role="button"
-          aria-expanded={showFilters}
-          aria-label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'}
-        >
-          <Text style={[styles.filterToggleText, filterCount > 0 && styles.filterToggleTextActive]}>
-            {filterCount > 0 ? `Filters (${filterCount})` : 'Filter'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <SearchBar
+        query={filters.query}
+        onQueryChange={(query) => updateFilters({ query })}
+        filterCount={filterCount}
+        filtersOpen={showFilters}
+        onToggleFilters={() => setShowFilters((v) => !v)}
+      />
 
       {refreshFailed && (
         <TouchableOpacity style={styles.refreshError} onPress={refresh} activeOpacity={0.7} role="button">
@@ -109,72 +54,8 @@ export default function BrewsScreen() {
         </TouchableOpacity>
       )}
 
-      {/* Filter panel */}
       {showFilters && (
-        <View style={styles.filterPanel}>
-          <View style={styles.filterSection}>
-            <Text style={styles.filterLabel} aria-hidden>Sort By</Text>
-            <View style={styles.pillRow} role="radiogroup" aria-label="Sort by">
-              {([['newest', 'Newest'], ['oldest', 'Oldest'], ['top_rated', 'Top Rated'], ['name', 'Name A–Z']] as const).map(([val, label]) => (
-                <FilterPill
-                  key={val}
-                  label={label}
-                  active={sortBy === val}
-                  onPress={() => updateFilters({ sortBy: val })}
-                />
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.filterSection}>
-            <Text style={styles.filterLabel} aria-hidden>Brew Method</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow} role="radiogroup" aria-label="Brew method">
-              {BREW_METHODS.map((m) => (
-                <FilterPill
-                  key={m}
-                  label={m}
-                  active={method === m}
-                  onPress={() => updateFilters({ method: method === m ? null : m })}
-                />
-              ))}
-            </ScrollView>
-          </View>
-
-          <View style={styles.filterSection}>
-            <Text style={styles.filterLabel} aria-hidden>Roast Level</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pillRow} role="radiogroup" aria-label="Roast level">
-              {ROAST_LEVELS.map((r) => (
-                <FilterPill
-                  key={r}
-                  label={r}
-                  active={roast === r}
-                  onPress={() => updateFilters({ roast: roast === r ? null : r })}
-                />
-              ))}
-            </ScrollView>
-          </View>
-
-          <View style={styles.filterSection}>
-            <Text style={styles.filterLabel} aria-hidden>Minimum Rating</Text>
-            <View style={styles.pillRow} role="radiogroup" aria-label="Minimum rating">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <FilterPill
-                  key={n}
-                  label={'★'.repeat(n)}
-                  spokenLabel={n === 1 ? '1 star and up' : `${n} stars and up`}
-                  active={minRating === n}
-                  onPress={() => updateFilters({ minRating: minRating === n ? null : n })}
-                />
-              ))}
-            </View>
-          </View>
-
-          {filterCount > 0 && (
-            <TouchableOpacity onPress={clearFilters} style={styles.clearFilters} role="button">
-              <Text style={styles.clearFiltersText}>Clear all filters</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        <FilterPanel filters={filters} onChange={updateFilters} onClear={() => setFilters(clearFilters)} />
       )}
 
       <FlatList
@@ -223,43 +104,6 @@ export default function BrewsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
 
-  searchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
-  searchBox: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    gap: 6,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
-  },
-  searchInput: { flex: 1, fontSize: 15, color: colors.textDark },
-  clearText: { fontSize: 13, color: colors.textLight },
-  filterToggle: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-  },
-  filterToggleActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filterToggleText: { fontSize: 14, fontWeight: '600', color: colors.textMedium },
-  filterToggleTextActive: { color: colors.surface },
-
   refreshError: {
     marginHorizontal: 16,
     marginBottom: 8,
@@ -271,30 +115,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   refreshErrorText: { fontSize: 13, color: colors.error, textAlign: 'center' },
-
-  filterPanel: {
-    backgroundColor: colors.surface,
-    marginHorizontal: 16,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 8,
-    ...shadows.card,
-  },
-  filterSection: { marginBottom: 12 },
-  filterLabel: { fontSize: 11, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8 },
-  pillRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  filterPill: {
-    borderWidth: 1.5,
-    borderColor: colors.borderLight,
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  filterPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  filterPillText: { fontSize: 13, color: colors.textMedium, fontWeight: '500' },
-  filterPillTextActive: { color: colors.surface, fontWeight: '700' },
-  clearFilters: { alignSelf: 'flex-end', paddingTop: 4 },
-  clearFiltersText: { fontSize: 13, color: colors.error, fontWeight: '600' },
 
   list: { padding: 16, paddingBottom: 100 },
   empty: { alignItems: 'center', paddingTop: 80 },
