@@ -20,6 +20,7 @@ Live at **[brulogger.vercel.app](https://brulogger.vercel.app)**. The same codeb
 ## Features
 
 - **Log a brew**: which coffee, the recipe (method, grind, water temperature, dose, yield, brew time), tasting notes, a 1–5 star rating in half stars, and a photo. A new brew starts with the coffee you used last. The form shows the ratio (1:16) as you type the dose and yield, and typing a ratio fills in the yield.
+- **Brew timer**: Start Timer (on My Brews, a coffee, or a past brew) picks the coffee and method, then times the brew. Tap Next at each stage (bloom, pour, drawdown, named for the method) to see how long each took. Done opens Log a Brew with the coffee, method and total time filled in. Only the total is saved, and the screen stays on while it runs.
 - **Brew again**: start a new brew from a past one. It copies the coffee (if the bag isn't finished), method and recipe, leaves the tasting empty, and shows that brew's notes as a reminder.
 - **Coffees you own**: each bag once (name, roaster, origin, roast level, varietal, processing, the roaster's tasting notes, roast date, bag size), then pick it for every brew. The Coffees tab shows days since roast, brews and average rating per coffee, and how much is left from the doses you logged, with a "running low" flag. Mark a bag finished when it's gone.
 - **Scan the bag**: on a new coffee, a photo of the bag's label fills in the name, roaster, origin, roast level, varietal, process, tasting notes, roast date and bag size, ready to check and edit. Claude reads the photo, which isn't kept. Up to 10 scans a day. On the website now, and in the iPhone app from version 1.1.0.
@@ -105,6 +106,11 @@ flowchart TD
 
   list --> detail["Brew detail<br/>/brew/:id"]
   list --> new["Log a brew<br/>/brew/new"]
+  list -- "Start Timer" --> timer["Brew timer<br/>/brew/timer"]
+  coffee -- "Start Timer" --> timer
+  detail -- "Start Timer" --> timer
+  timer -- "Done" --> new
+  timer -- "Done (from a brew)" --> again
   detail --> edit["Edit brew<br/>/brew/edit/:id"]
   detail -- "Brew Again" --> again["Brew again<br/>/brew/again/:id"]
   detail --> coffee
@@ -546,9 +552,9 @@ app/                    Screens (Expo Router: one file per route)
   (tabs)/               The tabs: Analytics, Profile, and a stack each for My Brews and Coffees
     (brews)/index.tsx   My Brews
     (coffees)/coffees.tsx  Coffees
-    (brews,coffees)/    Shared by both stacks: brew/ (detail, new, edit, again), coffee/ (detail, new, edit)
+    (brews,coffees)/    Shared by both stacks: brew/ (detail, new, edit, again, timer), coffee/ (detail, new, edit)
   (public)/             Privacy policy, terms, support (no sign-in needed)
-components/             BrewForm, CoffeeForm, CoffeeFields, ScanBagButton, FormFields, RadarChart, StarRating, SliderInput, SignInButtons, WelcomeScreen, LegalPage, icons
+components/             BrewForm, CoffeeForm, CoffeeFields, ScanBagButton, StartTimerButton, FormFields, RadarChart, StarRating, SliderInput, SignInButtons, WelcomeScreen, LegalPage, icons
 lib/
   brews.ts              Data access for brews (with their coffee) and photos
   coffees.ts            Data access for coffees; with brews.ts, the only place that queries Supabase for them
@@ -564,6 +570,7 @@ lib/
   analytics.ts          Stats and averages
   coffeeStats.ts        Days since roast, what's left, stats per coffee, coffee order in lists
   form.ts               Form values → save payload, with validation; reads typed roast dates
+  brewTimer.ts          The brew timer: clock, stages, and the link that opens Log a Brew
   brewInput.ts          API input validation
   coffeeMatch.ts        Which of the user's coffees the API's coffee details mean
   photos.ts             Resize before upload

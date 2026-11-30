@@ -69,3 +69,12 @@ export function coffeeCardLabel(coffee: Coffee, stats: CoffeeStats, daysOld: num
 export function ratingTrendLabel(ratings: number[]): string {
   return `Your last ${ratings.length} ratings, oldest first: ${ratings.join(', ')}`;
 }
+
+/** A length of time in words, e.g. "3 minutes 5 seconds", since "3:05" reads as a time of day. */
+export function durationLabel(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
+  return [h && plural(h, 'hour'), m && plural(m, 'minute'), (s || !total) && plural(s, 'second')]
+    .filter(Boolean)
+    .join(' ');
+}

@@ -12,6 +12,7 @@ import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
 import RadarChart from '../../../../components/charts/RadarChart';
 import StarRating from '../../../../components/StarRating';
 import InfoRow from '../../../../components/InfoRow';
+import StartTimerButton from '../../../../components/StartTimerButton';
 import { LoadingScreen, MessageScreen } from '../../../../components/ScreenStates';
 
 export default function BrewDetailScreen() {
@@ -93,15 +94,18 @@ export default function BrewDetailScreen() {
             <StarRating value={brew.rating} readonly />
           </View>
         ) : null}
-        <TouchableOpacity
-          style={styles.againButton}
-          onPress={() => router.push(`/brew/again/${id}`)}
-          activeOpacity={0.85}
-          role="button"
-          aria-label="Brew again: a new brew that starts from this one's recipe"
-        >
-          <Text style={styles.againButtonText}>Brew Again</Text>
-        </TouchableOpacity>
+        <View style={styles.againRow}>
+          <StartTimerButton query={`again=${id}`} spoken="Brew again with the timer" />
+          <TouchableOpacity
+            style={styles.againButton}
+            onPress={() => router.push(`/brew/again/${id}`)}
+            activeOpacity={0.85}
+            role="button"
+            aria-label="Brew again: a new brew that starts from this one's recipe"
+          >
+            <Text style={styles.againButtonText}>Brew Again</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* The coffee */}
@@ -204,8 +208,9 @@ const styles = StyleSheet.create({
   coffeeName: { fontSize: 22, fontWeight: '800', color: colors.textDark },
   roaster: { fontSize: 14, color: colors.textMedium, marginTop: 4 },
   date: { fontSize: 13, color: colors.textLight, marginTop: 6 },
+  againRow: { flexDirection: 'row', gap: 12, marginTop: 16 },
   againButton: {
-    marginTop: 16,
+    flex: 1,
     backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 12,

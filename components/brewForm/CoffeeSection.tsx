@@ -16,8 +16,11 @@ function coffeeMeta(coffee: Coffee): string {
   ].filter(Boolean).join(' · ');
 }
 
-/** The coffees in use as a list to choose from, plus "New coffee". `value` null means new. */
-function CoffeePicker({
+/**
+ * The coffees in use as a list to choose from, plus "New coffee". `value` null means new. Also on
+ * the brew timer, before the form.
+ */
+export function CoffeePicker({
   coffees, value, onChange,
 }: { coffees: Coffee[]; value: string | null; onChange: (id: string | null) => void }) {
   const options: { id: string | null; name: string; meta: string }[] = [

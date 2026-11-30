@@ -19,8 +19,14 @@ export interface BrewFormValues extends RatioFields {
   photoPath: string | null; // the saved photo's storage path, if it is kept
 }
 
+/**
+ * What a brew form starts from: a saved brew, Brew Again, or what the timer knows. `coffee_id`
+ * null means a new coffee, typed into the form; left out, the form picks the usual one.
+ */
+export type BrewStart = Partial<BrewFields> & { coffee_id?: string | null };
+
 /** The form's starting values: blank for a new brew, or a saved (or Brew Again) one's. */
-export function brewFormValues(initial: Partial<BrewInsert>): BrewFormValues {
+export function brewFormValues(initial: BrewStart): BrewFormValues {
   const text = (n: number | null | undefined) => n?.toString() ?? '';
   return {
     brewMethod: initial.brew_method ?? null,
@@ -80,7 +86,7 @@ export function toBrewFields(v: BrewFormValues): Result<BrewFields> {
  * nothing about how it tasted. A finished coffee isn't carried over, since that bag is used up, so
  * the form starts with its usual choice instead.
  */
-export function brewAgainFrom(brew: Brew): Partial<BrewInsert> {
+export function brewAgainFrom(brew: Brew): BrewStart {
   return {
     ...(brew.coffee.finished_at ? {} : { coffee_id: brew.coffee_id }),
     brew_method: brew.brew_method,

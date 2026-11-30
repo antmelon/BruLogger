@@ -1,5 +1,5 @@
 import {
-  brewCardLabel, coffeeCardLabel, flavorProfileLabel, ratingLabel, ratingTrendLabel, ratioLabel, stepRating,
+  brewCardLabel, coffeeCardLabel, durationLabel, flavorProfileLabel, ratingLabel, ratingTrendLabel, ratioLabel, stepRating,
 } from '../lib/a11y';
 import { BASE_BREW, BASE_COFFEE } from './fixtures';
 
@@ -108,5 +108,15 @@ describe('coffeeCardLabel', () => {
 describe('ratingTrendLabel', () => {
   it('reads the trend line as the ratings in order', () => {
     expect(ratingTrendLabel([4.5, 3.5, 4])).toBe('Your last 3 ratings, oldest first: 4.5, 3.5, 4');
+  });
+});
+
+describe('durationLabel', () => {
+  it('says a stopwatch time in words', () => {
+    expect(durationLabel(0)).toBe('0 seconds');
+    expect(durationLabel(45_900)).toBe('45 seconds');
+    expect(durationLabel(61_000)).toBe('1 minute 1 second');
+    expect(durationLabel(180_000)).toBe('3 minutes');
+    expect(durationLabel((12 * 3600 + 30) * 1000)).toBe('12 hours 30 seconds');
   });
 });

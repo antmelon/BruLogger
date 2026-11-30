@@ -11,6 +11,7 @@ import { colors, shadows } from '../../../../lib/theme';
 import StarRating from '../../../../components/StarRating';
 import InfoRow from '../../../../components/InfoRow';
 import SummaryTile from '../../../../components/SummaryTile';
+import StartTimerButton from '../../../../components/StartTimerButton';
 import { LoadingScreen, MessageScreen } from '../../../../components/ScreenStates';
 
 export default function CoffeeDetailScreen() {
@@ -107,15 +108,18 @@ export default function CoffeeDetailScreen() {
       </View>
 
       {/* Actions, above the details and brews so a long history doesn't push them away */}
-      <TouchableOpacity
-        style={styles.primaryButton}
-        onPress={() => router.push(`/brew/new?coffee=${id}`)}
-        activeOpacity={0.85}
-        role="button"
-        aria-label={`Log a brew of ${coffee.name}`}
-      >
-        <Text style={styles.primaryButtonText}>Log a Brew</Text>
-      </TouchableOpacity>
+      <View style={styles.actions}>
+        <StartTimerButton query={`coffee=${id}`} spoken={`Start the brew timer for ${coffee.name}`} />
+        <TouchableOpacity
+          style={[styles.primaryButton, styles.flex1]}
+          onPress={() => router.push(`/brew/new?coffee=${id}`)}
+          activeOpacity={0.85}
+          role="button"
+          aria-label={`Log a brew of ${coffee.name}`}
+        >
+          <Text style={styles.primaryButtonText}>Log a Brew</Text>
+        </TouchableOpacity>
+      </View>
       <View style={styles.actions}>
         <TouchableOpacity
           style={styles.secondaryButton}

@@ -5,7 +5,7 @@ import { uploadBrewPhoto } from '../lib/brews';
 import { NO_COFFEES, useBrews, useCoffees, useCreateCoffee } from '../lib/brewQueries';
 import { prepareForUpload } from '../lib/photos';
 import { pickPhoto } from '../lib/photoPicker';
-import { brewFormValues, BrewFormValues, coffeeFormValues, CoffeeFormValues, toBrewFields, toCoffeeInsert } from '../lib/form';
+import { brewFormValues, BrewFormValues, BrewStart, coffeeFormValues, CoffeeFormValues, toBrewFields, toCoffeeInsert } from '../lib/form';
 import { pickerCoffees } from '../lib/coffeeStats';
 import { colors } from '../lib/theme';
 import { FormSection, formStyles } from './FormFields';
@@ -16,7 +16,8 @@ import TastingNotesSection from './brewForm/TastingNotesSection';
 import PhotoSection from './brewForm/PhotoSection';
 
 interface BrewFormProps {
-  initial?: Partial<BrewInsert>;
+  /** Where the form starts (lib/form.ts BrewStart): coffee_id null starts on a new coffee */
+  initial?: BrewStart;
   onSubmit: (brew: BrewInsert) => Promise<void>;
   submitLabel?: string;
   /** Brew Again: the past brew's general notes, shown above the form as a reminder */

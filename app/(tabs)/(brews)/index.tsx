@@ -6,6 +6,7 @@ import { NO_BREWS, useBrews } from '../../../lib/brewQueries';
 import { activeFilterCount, BrewFilters, clearFilters, DEFAULT_FILTERS, filterBrews } from '../../../lib/brewList';
 import { CoffeeIcon, SearchIcon } from '../../../components/icons';
 import BrewCard from '../../../components/BrewCard';
+import StartTimerButton from '../../../components/StartTimerButton';
 import { LoadingScreen } from '../../../components/ScreenStates';
 import SearchBar from '../../../components/brewList/SearchBar';
 import FilterPanel from '../../../components/brewList/FilterPanel';
@@ -88,15 +89,18 @@ export default function BrewsScreen() {
         )}
       />
 
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={() => router.push('/brew/new')}
-        activeOpacity={0.85}
-        role="button"
-        aria-label="Log a brew"
-      >
-        <Text style={styles.fabText}>+ Log Brew</Text>
-      </TouchableOpacity>
+      <View style={styles.fabRow}>
+        <StartTimerButton spoken="Start the brew timer" style={styles.timerFab} />
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => router.push('/brew/new')}
+          activeOpacity={0.85}
+          role="button"
+          aria-label="Log a brew"
+        >
+          <Text style={styles.fabText}>+ Log Brew</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -121,11 +125,11 @@ const styles = StyleSheet.create({
   emptyIcon: { marginBottom: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700', color: colors.textDark, marginBottom: 8 },
   emptyText: { fontSize: 14, color: colors.textMedium, textAlign: 'center' },
+  // Start Timer and + Log Brew, floating over the list
+  fabRow: { position: 'absolute', bottom: 24, right: 24, left: 24, flexDirection: 'row', gap: 12 },
+  timerFab: { borderRadius: 14, paddingVertical: 16, ...shadows.button },
   fab: {
-    position: 'absolute',
-    bottom: 24,
-    right: 24,
-    left: 24,
+    flex: 1,
     backgroundColor: colors.primary,
     borderRadius: 14,
     paddingVertical: 16,

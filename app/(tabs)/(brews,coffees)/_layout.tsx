@@ -30,6 +30,7 @@ export default function TabStackLayout({ segment }: { segment: string }) {
         : <Stack.Screen name="index" options={{ title: 'My Brews', ...listHeader }} />}
       <Stack.Screen name="brew/[id]" options={stacked('Brew Details')} />
       <Stack.Screen name="brew/new" options={stacked('Log a Brew')} />
+      <Stack.Screen name="brew/timer" options={stacked('Brew Timer')} />
       <Stack.Screen name="brew/edit/[id]" options={stacked('Edit Brew')} />
       <Stack.Screen name="brew/again/[id]" options={stacked('Brew Again')} />
       <Stack.Screen name="coffee/[id]" options={stacked('Coffee')} />

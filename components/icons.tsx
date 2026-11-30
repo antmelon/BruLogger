@@ -114,6 +114,15 @@ export function ArrowLeftIcon({ size = defaults.size, color = defaults.color, st
   );
 }
 
+export function TimerIcon({ size = defaults.size, color = defaults.color, strokeWidth = defaults.strokeWidth }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="12" cy="13.5" r="7.5" stroke={color} strokeWidth={strokeWidth} />
+      <Path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 // Apple's logo, for the website's Sign in with Apple button (iOS draws its own). Path from Simple
 // Icons (CC0).
 export function AppleIcon({ size = defaults.size, color = defaults.color }: Omit<IconProps, 'strokeWidth'>) {
