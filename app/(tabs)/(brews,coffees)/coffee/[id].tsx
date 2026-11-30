@@ -10,16 +10,8 @@ import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
 import { colors, shadows } from '../../../../lib/theme';
 import StarRating from '../../../../components/StarRating';
 import InfoRow from '../../../../components/InfoRow';
+import SummaryTile from '../../../../components/SummaryTile';
 import { LoadingScreen, MessageScreen } from '../../../../components/ScreenStates';
-
-function Tile({ value, label, spoken }: { value: string; label: string; spoken: string }) {
-  return (
-    <View style={styles.tile} accessible aria-label={spoken}>
-      <Text style={styles.tileValue}>{value}</Text>
-      <Text style={styles.tileLabel}>{label}</Text>
-    </View>
-  );
-}
 
 export default function CoffeeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -95,17 +87,17 @@ export default function CoffeeDetailScreen() {
 
       {/* Numbers */}
       <View style={styles.tilesRow}>
-        <Tile
+        <SummaryTile
           value={String(stats.brewCount)}
           label={stats.brewCount === 1 ? 'Brew' : 'Brews'}
           spoken={`${stats.brewCount} ${stats.brewCount === 1 ? 'brew' : 'brews'}`}
         />
-        <Tile
+        <SummaryTile
           value={stats.avgRating ? stats.avgRating.toFixed(1) : '—'}
           label="Avg Rating"
           spoken={`Average rating: ${stats.avgRating ? ratingLabel(Math.round(stats.avgRating * 10) / 10) : 'none yet'}`}
         />
-        <Tile
+        <SummaryTile
           value={stats.gramsLeft !== null ? `${Math.round(stats.gramsLeft)} g` : '—'}
           label="Left"
           spoken={stats.gramsLeft !== null
@@ -232,16 +224,6 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 12, color: colors.surface, fontWeight: '700' },
 
   tilesRow: { flexDirection: 'row', gap: 10 },
-  tile: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    alignItems: 'center',
-    ...shadows.card,
-  },
-  tileValue: { fontSize: 22, fontWeight: '800', color: colors.textDark, marginBottom: 4 },
-  tileLabel: { fontSize: 11, color: colors.textMedium, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4, textAlign: 'center' },
 
   section: {
     backgroundColor: colors.surface,

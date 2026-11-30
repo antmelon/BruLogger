@@ -1,4 +1,7 @@
-import { Brew, BrewMethod, FlavorProfile } from '../types';
+import { Brew, BrewMethod, FlavorProfile, RoastLevel } from '../types';
+
+// The numbers behind the Analytics tab and Profile's stats. Pure, so they're unit-tested; the
+// screens and charts only draw them.
 
 export function avgFlavorProfile(brews: Brew[]): FlavorProfile | null {
   const withProfile = brews.filter(
@@ -47,4 +50,42 @@ export function brewStats(brews: Brew[]): BrewStats {
   const origins = brews.map((b) => b.coffee.origin).filter((o): o is string => !!o);
   const topOrigin = countBy(origins)[0]?.label ?? null;
   return { total: brews.length, avgRating, topMethod, topOrigin };
+}
+
+/** A point on the rating trend: one rated brew. */
+export interface RatedBrew {
+  rating: number;
+  createdAt: string;
+}
+
+/** The rated brews, oldest first, at most the latest `limit` of them. */
+export function ratingTrend(brews: Brew[], limit = 30): RatedBrew[] {
+  return brews
+    .filter((b): b is Brew & { rating: number } => !!b.rating)
+    .map((b) => ({ rating: b.rating, createdAt: b.created_at }))
+    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    .slice(-limit);
+}
+
+export interface AnalyticsSummary extends BrewStats {
+  byMethod: { label: BrewMethod; value: number }[];
+  /** Brews whose coffee has a roast level, most-brewed first */
+  byRoast: { label: RoastLevel; value: number }[];
+  /** The average over the brews that were scored, or null if none were */
+  flavorProfile: FlavorProfile | null;
+  scoredCount: number;
+  ratingTrend: RatedBrew[];
+}
+
+/** Everything the Analytics tab shows. */
+export function analyticsSummary(brews: Brew[]): AnalyticsSummary {
+  const roasts = brews.map((b) => b.coffee.roast_level).filter((r): r is RoastLevel => !!r);
+  return {
+    ...brewStats(brews),
+    byMethod: countBy(brews.map((b) => b.brew_method)),
+    byRoast: countBy(roasts),
+    flavorProfile: avgFlavorProfile(brews),
+    scoredCount: brews.filter((b) => b.flavor_profile).length,
+    ratingTrend: ratingTrend(brews),
+  };
 }

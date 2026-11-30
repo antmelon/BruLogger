@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import Svg, { Polygon, Circle, Line, Text as SvgText } from 'react-native-svg';
-import { FlavorProfile } from '../types';
-import { colors } from '../lib/theme';
-import { flavorProfileLabel } from '../lib/a11y';
+import { FlavorProfile } from '../../types';
+import { colors } from '../../lib/theme';
+import { flavorProfileLabel } from '../../lib/a11y';
 
 interface RadarChartProps {
   profile: FlavorProfile;

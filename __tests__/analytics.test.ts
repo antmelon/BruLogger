@@ -1,4 +1,4 @@
-import { avgFlavorProfile, brewStats, countBy } from '../lib/analytics';
+import { analyticsSummary, avgFlavorProfile, brewStats, countBy, ratingTrend } from '../lib/analytics';
 import { Brew, FlavorProfile } from '../types';
 import { BASE_BREW, BASE_COFFEE } from './fixtures';
 
@@ -97,5 +97,75 @@ describe('brewStats', () => {
     const stats = brewStats(brews);
     expect(stats.topMethod).toBe('Pour Over');
     expect(stats.topOrigin).toBe('Ethiopia');
+  });
+});
+
+describe('ratingTrend', () => {
+  it('lists rated brews oldest first, skipping unrated ones', () => {
+    const brews: Brew[] = [
+      { ...BASE_BREW, id: '1', created_at: '2026-03-03T00:00:00Z', rating: 4 },
+      { ...BASE_BREW, id: '2', created_at: '2026-03-01T00:00:00Z', rating: 2.5 },
+      { ...BASE_BREW, id: '3', created_at: '2026-03-02T00:00:00Z', rating: null },
+    ];
+    expect(ratingTrend(brews)).toEqual([
+      { rating: 2.5, createdAt: '2026-03-01T00:00:00Z' },
+      { rating: 4, createdAt: '2026-03-03T00:00:00Z' },
+    ]);
+  });
+
+  it('keeps only the latest 30', () => {
+    const brews: Brew[] = Array.from({ length: 35 }, (_, i) => ({
+      ...BASE_BREW,
+      id: String(i),
+      created_at: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+      rating: 3,
+    }));
+    const trend = ratingTrend(brews);
+    expect(trend).toHaveLength(30);
+    expect(trend[0].createdAt).toBe('2026-01-06T00:00:00.000Z');
+    expect(trend[29].createdAt).toBe('2026-02-04T00:00:00.000Z');
+  });
+});
+
+describe('analyticsSummary', () => {
+  it('counts brews by method and by roast level, leaving out coffees with no roast level', () => {
+    const brews: Brew[] = [
+      { ...BASE_BREW, id: '1', brew_method: 'Espresso', coffee: { ...BASE_COFFEE, roast_level: 'Dark' } },
+      { ...BASE_BREW, id: '2', brew_method: 'Pour Over', coffee: { ...BASE_COFFEE, roast_level: 'Light' } },
+      { ...BASE_BREW, id: '3', brew_method: 'Pour Over', coffee: { ...BASE_COFFEE, roast_level: null } },
+    ];
+    const summary = analyticsSummary(brews);
+    expect(summary.byMethod).toEqual([{ label: 'Pour Over', value: 2 }, { label: 'Espresso', value: 1 }]);
+    expect(summary.byRoast).toEqual([{ label: 'Dark', value: 1 }, { label: 'Light', value: 1 }]);
+  });
+
+  it('averages the flavor profile and says how many brews were scored', () => {
+    const profile: FlavorProfile = { aromatics: 4, acidity: 3, sweetness: 2, aftertaste: 5, body: 1 };
+    const brews: Brew[] = [
+      { ...BASE_BREW, id: '1', flavor_profile: profile },
+      { ...BASE_BREW, id: '2', flavor_profile: null },
+    ];
+    const summary = analyticsSummary(brews);
+    expect(summary.flavorProfile).toEqual(profile);
+    expect(summary.scoredCount).toBe(1);
+  });
+
+  it('includes the brew stats and the rating trend', () => {
+    const brews: Brew[] = [
+      { ...BASE_BREW, id: '1', created_at: '2026-03-01T00:00:00Z', rating: 3 },
+      { ...BASE_BREW, id: '2', created_at: '2026-03-02T00:00:00Z', rating: 5 },
+    ];
+    const summary = analyticsSummary(brews);
+    expect(summary.total).toBe(2);
+    expect(summary.avgRating).toBe(4);
+    expect(summary.topMethod).toBe('Pour Over');
+    expect(summary.ratingTrend.map((p) => p.rating)).toEqual([3, 5]);
+  });
+
+  it('has nothing to average with no brews', () => {
+    const summary = analyticsSummary([]);
+    expect(summary).toMatchObject({ total: 0, avgRating: null, topMethod: null, flavorProfile: null, scoredCount: 0 });
+    expect(summary.byMethod).toEqual([]);
+    expect(summary.ratingTrend).toEqual([]);
   });
 });

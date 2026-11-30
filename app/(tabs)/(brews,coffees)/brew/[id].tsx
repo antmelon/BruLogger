@@ -9,7 +9,7 @@ import { daysSinceRoast } from '../../../../lib/coffeeStats';
 import { brewRatio, formatRatio } from '../../../../lib/ratio';
 import { ratioLabel } from '../../../../lib/a11y';
 import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
-import RadarChart from '../../../../components/RadarChart';
+import RadarChart from '../../../../components/charts/RadarChart';
 import StarRating from '../../../../components/StarRating';
 import InfoRow from '../../../../components/InfoRow';
 import { LoadingScreen, MessageScreen } from '../../../../components/ScreenStates';
