@@ -1,9 +1,8 @@
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import BrewForm from '../../../../../components/BrewForm';
 import { useBrew, useCreateBrew } from '../../../../../lib/brewQueries';
 import { brewAgainFrom } from '../../../../../lib/form';
-import { colors } from '../../../../../lib/theme';
+import { LoadingScreen, MessageScreen } from '../../../../../components/ScreenStates';
 import { BrewInsert } from '../../../../../types';
 
 /** Brew Again: a new brew that starts from a past one's coffee and recipe. */
@@ -21,19 +20,11 @@ export default function BrewAgainScreen() {
   }
 
   if (isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   if (!brew) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{isError ? 'Failed to load brew.' : 'Brew not found.'}</Text>
-      </View>
-    );
+    return <MessageScreen message={isError ? 'Failed to load brew.' : 'Brew not found.'} />;
   }
 
   return (
@@ -45,8 +36,3 @@ export default function BrewAgainScreen() {
     />
   );
 }
-
-const styles = StyleSheet.create({
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  errorText: { color: colors.textMedium, fontSize: 16 },
-});

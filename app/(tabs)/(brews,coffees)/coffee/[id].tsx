@@ -1,27 +1,16 @@
 import { useMemo } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity,
+  View, Text, ScrollView, StyleSheet, TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Brew } from '../../../../types';
-import { useBrews, useCoffees, useDeleteCoffee, useUpdateCoffee } from '../../../../lib/brewQueries';
+import { NO_BREWS, useBrews, useCoffees, useDeleteCoffee, useUpdateCoffee } from '../../../../lib/brewQueries';
 import { coffeeStats, daysAgo, daysSinceRoast, formatRoastDate } from '../../../../lib/coffeeStats';
 import { ratingLabel } from '../../../../lib/a11y';
 import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
 import { colors, shadows } from '../../../../lib/theme';
 import StarRating from '../../../../components/StarRating';
-
-const NO_BREWS: Brew[] = [];
-
-/** A label and value, read together. */
-function InfoRow({ label, value, spoken }: { label: string; value: string; spoken?: string }) {
-  return (
-    <View style={styles.infoRow} accessible aria-label={`${label}: ${spoken ?? value}`}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value}</Text>
-    </View>
-  );
-}
+import InfoRow from '../../../../components/InfoRow';
+import { LoadingScreen, MessageScreen } from '../../../../components/ScreenStates';
 
 function Tile({ value, label, spoken }: { value: string; label: string; spoken: string }) {
   return (
@@ -48,19 +37,11 @@ export default function CoffeeDetailScreen() {
   );
 
   if (isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   if (!coffee) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{isError ? 'Failed to load coffee.' : 'Coffee not found.'}</Text>
-      </View>
-    );
+    return <MessageScreen message={isError ? 'Failed to load coffee.' : 'Coffee not found.'} />;
   }
 
   const stats = coffeeStats(coffee, brews);
@@ -235,8 +216,6 @@ export default function CoffeeDetailScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 48, gap: 16 },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  errorText: { color: colors.textMedium, fontSize: 16 },
   flex1: { flex: 1 },
 
   header: {
@@ -271,9 +250,6 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.background },
-  infoLabel: { fontSize: 14, color: colors.textMedium },
-  infoValue: { flexShrink: 1, fontSize: 14, color: colors.textDark, fontWeight: '600', textAlign: 'right' },
   hint: { fontSize: 14, color: colors.textLight },
   notes: { fontSize: 15, color: colors.textDark, lineHeight: 22 },
 

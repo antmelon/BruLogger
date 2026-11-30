@@ -9,6 +9,7 @@ import { confirmDestructive, showMessage } from '../../lib/dialogs';
 import { useInstallPrompt } from '../../lib/install';
 import { ratingLabel } from '../../lib/a11y';
 import { LegalLinks } from '../../components/LegalLinks';
+import { LoadingScreen } from '../../components/ScreenStates';
 import { brewStats } from '../../lib/analytics';
 import { useBrews } from '../../lib/brewQueries';
 import { brewsCsv, exportFileName } from '../../lib/export';
@@ -80,11 +81,7 @@ export default function ProfileScreen() {
   }
 
   if (isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   return (
@@ -172,7 +169,6 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 24 },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
 
   card: {
     backgroundColor: colors.surface,

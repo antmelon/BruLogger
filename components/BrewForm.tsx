@@ -6,7 +6,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { BrewInsert, BrewMethod, Coffee, FlavorProfile, BREW_METHODS } from '../types';
 import { uploadBrewPhoto } from '../lib/brews';
-import { useBrews, useCoffees, useCreateCoffee, usePhotoUrl } from '../lib/brewQueries';
+import { NO_COFFEES, useBrews, useCoffees, useCreateCoffee, usePhotoUrl } from '../lib/brewQueries';
 import { prepareForUpload } from '../lib/photos';
 import { coffeeFormValues, CoffeeFormValues, toBrewFields, toCoffeeInsert } from '../lib/form';
 import { daysAgo, daysSinceRoast, pickerCoffees } from '../lib/coffeeStats';
@@ -28,8 +28,6 @@ interface BrewFormProps {
   /** Brew Again: the past brew's general notes, shown above the form as a reminder */
   lastNotes?: string | null;
 }
-
-const NO_COFFEES: Coffee[] = [];
 
 /** What the picker shows under a coffee's name. */
 function coffeeMeta(coffee: Coffee): string {

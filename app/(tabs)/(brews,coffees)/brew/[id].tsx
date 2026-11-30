@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, ActivityIndicator,
-  TouchableOpacity, Image, Dimensions,
+  View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Dimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useBrew, useDeleteBrew, usePhotoUrl } from '../../../../lib/brewQueries';
@@ -12,16 +11,8 @@ import { ratioLabel } from '../../../../lib/a11y';
 import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
 import RadarChart from '../../../../components/RadarChart';
 import StarRating from '../../../../components/StarRating';
-
-/** A label and value, read together; `spoken` is the value in words when its unit is abbreviated. */
-function InfoRow({ label, value, spoken }: { label: string; value: string | number; spoken?: string }) {
-  return (
-    <View style={styles.infoRow} accessible aria-label={`${label}: ${spoken ?? value}`}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value}</Text>
-    </View>
-  );
-}
+import InfoRow from '../../../../components/InfoRow';
+import { LoadingScreen, MessageScreen } from '../../../../components/ScreenStates';
 
 export default function BrewDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -64,19 +55,11 @@ export default function BrewDetailScreen() {
   }
 
   if (isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   if (!brew) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.errorText}>{isError ? 'Failed to load brew.' : 'Brew not found.'}</Text>
-      </View>
-    );
+    return <MessageScreen message={isError ? 'Failed to load brew.' : 'Brew not found.'} />;
   }
 
   const { coffee } = brew;
@@ -208,8 +191,6 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 48 },
   heroPhotoContainer: { marginTop: 20, alignItems: 'center' },
   heroPhoto: { borderRadius: 16, backgroundColor: colors.background },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
-  errorText: { color: colors.textMedium, fontSize: 16 },
 
   header: {
     backgroundColor: colors.surface,
@@ -242,9 +223,6 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 },
 
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.background },
-  infoLabel: { fontSize: 14, color: colors.textMedium },
-  infoValue: { flexShrink: 1, fontSize: 14, color: colors.textDark, fontWeight: '600', textAlign: 'right' },
 
   coffeeLink: { paddingTop: 12, alignSelf: 'flex-start' },
   coffeeLinkText: { fontSize: 14, fontWeight: '600', color: colors.primary },

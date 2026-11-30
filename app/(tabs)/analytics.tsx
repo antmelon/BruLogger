@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, ActivityIndicator, useWindowDimensions, Platform,
+  View, Text, ScrollView, StyleSheet, useWindowDimensions, Platform,
 } from 'react-native';
 import Svg, { Path, Circle, Line as SvgLine, Text as SvgText } from 'react-native-svg';
-import { useBrews } from '../../lib/brewQueries';
+import { NO_BREWS, useBrews } from '../../lib/brewQueries';
+import { LoadingScreen } from '../../components/ScreenStates';
 import { colors, shadows } from '../../lib/theme';
 import { avgFlavorProfile, brewStats, countBy } from '../../lib/analytics';
 import { Brew, FlavorProfile } from '../../types';
@@ -129,8 +130,6 @@ const trendStyles = StyleSheet.create({
 
 // ─── Main screen ─────────────────────────────────────────────────────────────
 
-const NO_BREWS: Brew[] = [];
-
 export default function AnalyticsScreen() {
   const { data: brews = NO_BREWS, isPending, isError } = useBrews();
   const { width } = useWindowDimensions();
@@ -143,11 +142,7 @@ export default function AnalyticsScreen() {
   const { avgRating, topMethod } = useMemo(() => brewStats(brews), [brews]);
 
   if (isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   if (isError && brews === NO_BREWS) {

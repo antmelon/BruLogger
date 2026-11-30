@@ -17,6 +17,13 @@ export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 });
 
+/**
+ * Stand-ins while a list loads (`data ?? NO_BREWS`). One shared empty array keeps the reference
+ * stable, so memoized work on the list doesn't rerun on every render.
+ */
+export const NO_BREWS: Brew[] = [];
+export const NO_COFFEES: Coffee[] = [];
+
 const keys = {
   all: ['brews'] as const,
   one: (id: string) => ['brews', id] as const,

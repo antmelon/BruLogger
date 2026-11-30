@@ -1,63 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, RefreshControl,
+  View, Text, ScrollView, TouchableOpacity, StyleSheet, RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Brew, Coffee } from '../../../types';
-import { useBrews, useCoffees } from '../../../lib/brewQueries';
-import { coffeeStats, daysAgo, daysSinceRoast, groupCoffees } from '../../../lib/coffeeStats';
-import { coffeeCardLabel } from '../../../lib/a11y';
+import { Coffee } from '../../../types';
+import { NO_BREWS, NO_COFFEES, useBrews, useCoffees } from '../../../lib/brewQueries';
+import { groupCoffees } from '../../../lib/coffeeStats';
 import { colors, shadows } from '../../../lib/theme';
 import { BagIcon } from '../../../components/icons';
-
-const NO_BREWS: Brew[] = [];
-const NO_COFFEES: Coffee[] = [];
-
-function CoffeeCard({ coffee, brews, onPress }: { coffee: Coffee; brews: Brew[]; onPress: () => void }) {
-  const stats = coffeeStats(coffee, brews);
-  const days = daysSinceRoast(coffee.roast_date);
-  const finishedOn = coffee.finished_at
-    ? new Date(coffee.finished_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    : null;
-  const facts = [
-    days !== null && `Roasted ${daysAgo(days)}`,
-    stats.brewCount ? `${stats.brewCount} ${stats.brewCount === 1 ? 'brew' : 'brews'}` : 'No brews yet',
-    stats.avgRating && `★ ${stats.avgRating.toFixed(1)}`,
-    finishedOn ? `Finished ${finishedOn}` : stats.gramsLeft !== null && `${Math.round(stats.gramsLeft)} g left`,
-  ].filter(Boolean).join(' · ');
-
-  return (
-    <TouchableOpacity
-      style={[styles.card, coffee.finished_at && styles.cardFinished]}
-      onPress={onPress}
-      activeOpacity={0.8}
-      role="button"
-      aria-label={coffeeCardLabel(coffee, stats, days)}
-    >
-      <View style={styles.cardHeader}>
-        <View style={styles.cardTitles}>
-          <Text style={styles.coffeeName}>{coffee.name}</Text>
-          {coffee.roaster ? <Text style={styles.roaster}>{coffee.roaster}</Text> : null}
-        </View>
-        {!coffee.finished_at && stats.runningLow ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>Running low</Text>
-          </View>
-        ) : null}
-      </View>
-      {coffee.roast_level || coffee.origin ? (
-        <View style={styles.tags}>
-          {[coffee.roast_level, coffee.origin].filter(Boolean).map((tag) => (
-            <View key={tag} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-      <Text style={styles.facts}>{facts}</Text>
-    </TouchableOpacity>
-  );
-}
+import CoffeeCard from '../../../components/CoffeeCard';
+import { LoadingScreen } from '../../../components/ScreenStates';
 
 export default function CoffeesScreen() {
   const router = useRouter();
@@ -76,11 +28,7 @@ export default function CoffeesScreen() {
   }
 
   if (coffeesQuery.isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   const loadError = coffeesQuery.isError && !coffeesQuery.data;
@@ -146,7 +94,6 @@ export default function CoffeesScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   list: { padding: 16, paddingBottom: 100 },
   sectionTitle: {
     fontSize: 12,
@@ -156,24 +103,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     marginBottom: 10,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-    ...shadows.card,
-  },
-  cardFinished: { backgroundColor: colors.surfaceWarm },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 8 },
-  cardTitles: { flex: 1 },
-  coffeeName: { fontSize: 16, fontWeight: '700', color: colors.textDark },
-  roaster: { fontSize: 13, color: colors.textMedium, marginTop: 2 },
-  badge: { backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { fontSize: 12, color: colors.surface, fontWeight: '700' },
-  tags: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 8 },
-  tag: { backgroundColor: colors.background, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  tagText: { fontSize: 12, color: colors.primary, fontWeight: '600' },
-  facts: { fontSize: 13, color: colors.textMedium },
   finishedToggle: { paddingVertical: 12, alignSelf: 'center' },
   finishedToggleText: { fontSize: 14, fontWeight: '600', color: colors.primary },
   empty: { alignItems: 'center', paddingTop: 80, paddingHorizontal: 16 },
