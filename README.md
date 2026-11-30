@@ -593,7 +593,7 @@ types/                  Generated database types and the app's Brew and Coffee t
 supabase/migrations/    Database schema
 integrations/hermes/    The Telegram agent's skill
 __tests__/              Jest tests
-scripts/                Icon generation, web build, Apple client secret
+scripts/                Icon generation, web build, Apple client secret, web-shots (screenshots and axe of the signed-in web app, Supabase faked)
 ```
 
 For agents working in this repo, [`CLAUDE.md`](CLAUDE.md) has the conventions and gotchas. [`CONTEXT.md`](CONTEXT.md) defines the domain terms.
