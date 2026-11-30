@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity, Alert, Platform,
+  View, Text, ScrollView, StyleSheet, ActivityIndicator, TouchableOpacity,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Brew } from '../../../../types';
 import { useBrews, useCoffees, useDeleteCoffee, useUpdateCoffee } from '../../../../lib/brewQueries';
 import { coffeeStats, daysAgo, daysSinceRoast, formatRoastDate } from '../../../../lib/coffeeStats';
 import { ratingLabel } from '../../../../lib/a11y';
+import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
 import { colors, shadows } from '../../../../lib/theme';
 import StarRating from '../../../../components/StarRating';
 
@@ -29,11 +30,6 @@ function Tile({ value, label, spoken }: { value: string; label: string; spoken: 
       <Text style={styles.tileLabel}>{label}</Text>
     </View>
   );
-}
-
-function showMessage(title: string, message: string) {
-  if (Platform.OS === 'web') window.alert(message);
-  else Alert.alert(title, message);
 }
 
 export default function CoffeeDetailScreen() {
@@ -91,14 +87,9 @@ export default function CoffeeDetailScreen() {
     router.back(); // to the Coffees list
   }
 
-  function confirmDelete() {
-    if (Platform.OS === 'web') {
-      if (window.confirm('Delete this coffee?')) performDelete();
-    } else {
-      Alert.alert('Delete Coffee', 'Delete this coffee?', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: performDelete },
-      ]);
+  async function confirmDelete() {
+    if (await confirmDestructive({ title: 'Delete Coffee', message: 'Delete this coffee?', confirmLabel: 'Delete' })) {
+      performDelete();
     }
   }
 

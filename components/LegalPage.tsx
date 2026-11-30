@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 import {
-  ScrollView, View, Text, StyleSheet, Linking, Alert, Platform, StyleProp, TextStyle,
+  ScrollView, View, Text, StyleSheet, Linking, StyleProp, TextStyle,
 } from 'react-native';
 import { colors, shadows } from '../lib/theme';
+import { showMessage } from '../lib/dialogs';
 
 export interface LegalSection {
   heading: string;
@@ -16,9 +17,7 @@ const EMAIL = /([\w.+-]+@brulogger\.com)/;
 function writeTo(address: string) {
   // Rejects on an iPhone without Mail set up ("Unable to open URL")
   Linking.openURL(`mailto:${address}`).catch(() => {
-    const message = `No email app is set up on this device. You can write to ${address} from any email account.`;
-    if (Platform.OS === 'web') window.alert(message);
-    else Alert.alert('No email app', message);
+    showMessage('No email app', `No email app is set up on this device. You can write to ${address} from any email account.`);
   });
 }
 

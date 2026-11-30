@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, ActivityIndicator,
-  TouchableOpacity, Alert, Platform, Image, Dimensions,
+  TouchableOpacity, Image, Dimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useBrew, useDeleteBrew, usePhotoUrl } from '../../../../lib/brewQueries';
@@ -9,6 +9,7 @@ import { colors, shadows } from '../../../../lib/theme';
 import { daysSinceRoast } from '../../../../lib/coffeeStats';
 import { brewRatio, formatRatio } from '../../../../lib/ratio';
 import { ratioLabel } from '../../../../lib/a11y';
+import { confirmDestructive, showMessage } from '../../../../lib/dialogs';
 import RadarChart from '../../../../components/RadarChart';
 import StarRating from '../../../../components/StarRating';
 
@@ -51,23 +52,15 @@ export default function BrewDetailScreen() {
     try {
       await deleteMutation.mutateAsync(brew);
     } catch {
-      const message = 'Could not delete this brew. Please try again.';
-      if (Platform.OS === 'web') window.alert(message);
-      else Alert.alert('Delete failed', message);
+      showMessage('Delete failed', 'Could not delete this brew. Please try again.');
       return;
     }
     router.back(); // to the list or coffee it was opened from
   }
 
-  function confirmDelete() {
-    if (Platform.OS === 'web') {
-      if (window.confirm('Are you sure you want to delete this brew log?')) performDelete();
-    } else {
-      Alert.alert('Delete Brew', 'Are you sure you want to delete this brew log?', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: performDelete },
-      ]);
-    }
+  async function confirmDelete() {
+    const message = 'Are you sure you want to delete this brew log?';
+    if (await confirmDestructive({ title: 'Delete Brew', message, confirmLabel: 'Delete' })) performDelete();
   }
 
   if (isPending) {

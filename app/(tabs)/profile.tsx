@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView, Alert, Platform,
+  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView,
 } from 'react-native';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 import { confirmsWithApple, deleteAccount } from '../../lib/account';
+import { confirmDestructive, showMessage } from '../../lib/dialogs';
 import { useInstallPrompt } from '../../lib/install';
 import { ratingLabel } from '../../lib/a11y';
 import { LegalLinks } from '../../components/LegalLinks';
@@ -43,9 +44,7 @@ export default function ProfileScreen() {
       await shareTextFile(exportFileName(), brewsCsv(latest), 'text/csv;charset=utf-8');
     } catch (e) {
       const detail = e instanceof Error && e.message ? `\n\n${e.message}` : '';
-      const message = `Could not export your brews. Please try again.${detail}`;
-      if (Platform.OS === 'web') window.alert(message);
-      else Alert.alert('Export failed', message);
+      showMessage('Export failed', `Could not export your brews. Please try again.${detail}`);
     } finally {
       setExporting(false);
     }
@@ -59,17 +58,15 @@ export default function ProfileScreen() {
     try {
       if (await deleteAccount()) return;
       setDeleting(false);
-      Alert.alert('Account not deleted', 'Your account is deleted only once you confirm with Apple. Nothing was deleted.');
+      showMessage('Account not deleted', 'Your account is deleted only once you confirm with Apple. Nothing was deleted.');
     } catch (e) {
       setDeleting(false);
       const detail = e instanceof Error && e.message ? `\n\n${e.message}` : '';
-      const message = `Could not delete your account. Please try again.${detail}`;
-      if (Platform.OS === 'web') window.alert(message);
-      else Alert.alert('Delete failed', message);
+      showMessage('Delete failed', `Could not delete your account. Please try again.${detail}`);
     }
   }
 
-  function confirmDeleteAccount() {
+  async function confirmDeleteAccount() {
     const count = brews?.length ?? 0;
     const message =
       `This permanently deletes your account, your ${count} ${count === 1 ? 'brew' : 'brews'} and their ` +
@@ -77,13 +74,8 @@ export default function ProfileScreen() {
       (user && confirmsWithApple(user)
         ? '\n\nTo finish, confirm with Apple on the next screen. That also removes BruLogger from your Apple Account.'
         : '');
-    if (Platform.OS === 'web') {
-      if (window.confirm(`Delete your account?\n\n${message}`)) performDeleteAccount();
-    } else {
-      Alert.alert('Delete your account?', message, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete Account', style: 'destructive', onPress: performDeleteAccount },
-      ]);
+    if (await confirmDestructive({ title: 'Delete your account?', message, confirmLabel: 'Delete Account' })) {
+      performDeleteAccount();
     }
   }
 
