@@ -1,4 +1,4 @@
-import { parseNumberField } from './form';
+import { parseNumberField } from './numbers';
 
 // A brew's ratio: grams of yield per gram of coffee, written 1:16. It isn't stored. The brew page
 // and the brew form work it out from the dose and yield, and a ratio typed into the form fills in

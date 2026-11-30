@@ -1,40 +1,42 @@
 import {
-  brewAgainFrom, BrewFormValues, CoffeeFormValues, coffeeFormValues, parseNumberField, parseRoastDate,
+  brewAgainFrom, BrewFormValues, brewFormValues, CoffeeFormValues, coffeeFormValues, parseRoastDate,
   toBrewFields, toCoffeeInsert,
 } from '../lib/form';
 import { BASE_BREW, BASE_COFFEE } from './fixtures';
 
-describe('parseNumberField', () => {
-  it('returns null for blank input', () => {
-    expect(parseNumberField('')).toBeNull();
-    expect(parseNumberField('   ')).toBeNull();
+const FORM: BrewFormValues = {
+  brewMethod: 'Pour Over', grindSize: '', waterTemp: '', dose: '', yieldG: '', ratio: '', holdRatio: false,
+  brewTime: '', flavorNotes: '', generalNotes: '', rating: 0, profile: null, photoPath: null,
+};
+
+describe('brewFormValues', () => {
+  it('starts blank for a new brew: no method, unrated, unscored, no photo', () => {
+    expect(brewFormValues({})).toEqual({
+      brewMethod: null, grindSize: '', waterTemp: '', dose: '', yieldG: '', ratio: '', holdRatio: false,
+      brewTime: '', flavorNotes: '', generalNotes: '', rating: 0, profile: null, photoPath: null,
+    });
   });
 
-  it('parses integers and decimals', () => {
-    expect(parseNumberField('18')).toBe(18);
-    expect(parseNumberField('18.5')).toBe(18.5);
+  it("shows a saved brew's fields as text, with the ratio worked out from the dose and yield", () => {
+    const profile = { aromatics: 4, acidity: 3.5, sweetness: 4, aftertaste: 3, body: 2.5 };
+    const values = brewFormValues({
+      ...BASE_BREW, grind_size: '22 clicks', water_temp_c: 94, dose_g: 15, yield_g: 250, brew_time_s: 185,
+      flavor_notes: 'cherry', general_notes: 'finer next time', rating: 4.5, flavor_profile: profile,
+      photo_path: 'u1/1.jpg',
+    });
+    expect(values).toEqual({
+      brewMethod: 'Pour Over', grindSize: '22 clicks', waterTemp: '94', dose: '15', yieldG: '250',
+      ratio: '16.7', holdRatio: false, brewTime: '185', flavorNotes: 'cherry', generalNotes: 'finer next time',
+      rating: 4.5, profile, photoPath: 'u1/1.jpg',
+    });
   });
 
-  it('accepts comma as decimal separator', () => {
-    expect(parseNumberField('18,5')).toBe(18.5);
-  });
-
-  it('returns undefined for invalid or negative input', () => {
-    expect(parseNumberField('abc')).toBeUndefined();
-    expect(parseNumberField('12g')).toBeUndefined();
-    expect(parseNumberField('-3')).toBeUndefined();
-  });
-
-  it('rounds when integer is requested', () => {
-    expect(parseNumberField('240.6', { integer: true })).toBe(241);
-    expect(parseNumberField('240', { integer: true })).toBe(240);
+  it('turns what toBrewFields saves back into the same values', () => {
+    const values = { ...FORM, grindSize: 'fine', waterTemp: '93', dose: '18', yieldG: '36', ratio: '2', brewTime: '28', rating: 4 };
+    const saved = toBrewFields(values);
+    expect(saved.ok && brewFormValues(saved.value)).toEqual(values);
   });
 });
-
-const FORM: BrewFormValues = {
-  brewMethod: 'Pour Over', grindSize: '', waterTemp: '', dose: '', yieldG: '', brewTime: '',
-  flavorNotes: '', generalNotes: '', rating: 0, profile: null, photoPath: null,
-};
 
 describe('toBrewFields', () => {
   it('trims text and sends blank optional fields as null so clearing one on edit persists', () => {

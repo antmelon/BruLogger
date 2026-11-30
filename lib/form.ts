@@ -1,32 +1,39 @@
 import { Brew, BrewInsert, BrewMethod, Coffee, CoffeeInsert, FlavorProfile, RoastLevel } from '../types';
 import { formatRoastDate } from './coffeeStats';
+import { parseNumberField } from './numbers';
+import { RatioFields, ratioFields } from './ratio';
 
 /**
- * Parses an optional numeric text field.
- * Returns null for blank input, a number for valid input (comma decimals accepted),
- * or undefined when the input is not a valid number.
+ * Brew form fields as the user typed them. Numbers stay text until submit. The coffee is chosen
+ * separately. Dose, yield and ratio change together (lib/ratio.ts).
  */
-export function parseNumberField(text: string, { integer = false } = {}): number | null | undefined {
-  const trimmed = text.trim().replace(',', '.');
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  if (!Number.isFinite(n) || n < 0) return undefined;
-  return integer ? Math.round(n) : n;
-}
-
-/** Brew form fields as the user typed them. Numbers stay text until submit. The coffee is chosen separately. */
-export interface BrewFormValues {
+export interface BrewFormValues extends RatioFields {
   brewMethod: BrewMethod | null;
   grindSize: string;
   waterTemp: string;
-  dose: string;
-  yieldG: string;
   brewTime: string;
   flavorNotes: string;
   generalNotes: string;
   rating: number; // 0 = unrated
   profile: FlavorProfile | null; // null = not scored
   photoPath: string | null; // the saved photo's storage path, if it is kept
+}
+
+/** The form's starting values: blank for a new brew, or a saved (or Brew Again) one's. */
+export function brewFormValues(initial: Partial<BrewInsert>): BrewFormValues {
+  const text = (n: number | null | undefined) => n?.toString() ?? '';
+  return {
+    brewMethod: initial.brew_method ?? null,
+    grindSize: initial.grind_size ?? '',
+    waterTemp: text(initial.water_temp_c),
+    ...ratioFields(text(initial.dose_g), text(initial.yield_g)),
+    brewTime: text(initial.brew_time_s),
+    flavorNotes: initial.flavor_notes ?? '',
+    generalNotes: initial.general_notes ?? '',
+    rating: initial.rating ?? 0,
+    profile: initial.flavor_profile ?? null,
+    photoPath: initial.photo_path ?? null,
+  };
 }
 
 /** A brew's own fields: everything but which coffee it was. */

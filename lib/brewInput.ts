@@ -1,5 +1,6 @@
 import { BREW_METHODS, ROAST_LEVELS, CoffeeInsert, FlavorProfile } from '../types';
-import { BrewFields, parseNumberField } from './form';
+import { BrewFields } from './form';
+import { parseNumberField } from './numbers';
 
 // Validation for brews created and changed through the HTTP API (api/brews/), used by the Hermes
 // Telegram bot. Lenient where an agent is likely to vary (case of enum values, numbers sent as

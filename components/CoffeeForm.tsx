@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  ScrollView, View, Text, TouchableOpacity, ActivityIndicator, Platform, AccessibilityInfo,
+  ScrollView, Text, TouchableOpacity, ActivityIndicator, Platform, AccessibilityInfo,
 } from 'react-native';
 import { Coffee, CoffeeInsert } from '../types';
 import { coffeeFormValues, CoffeeFormValues, toCoffeeInsert } from '../lib/form';
 import { colors } from '../lib/theme';
 import CoffeeFields from './CoffeeFields';
-import { formStyles } from './FormFields';
+import { FormSection, formStyles } from './FormFields';
 
 interface CoffeeFormProps {
   initial?: Coffee | null;
@@ -43,10 +43,9 @@ export default function CoffeeForm({ initial, onSubmit, submitLabel }: CoffeeFor
 
   return (
     <ScrollView style={formStyles.container} contentContainerStyle={formStyles.content} keyboardShouldPersistTaps="handled">
-      <View style={formStyles.section}>
-        <Text style={formStyles.sectionTitle} role="heading">The Coffee</Text>
+      <FormSection title="The Coffee">
         <CoffeeFields values={values} onChange={(patch) => setValues((v) => ({ ...v, ...patch }))} scan={!initial} />
-      </View>
+      </FormSection>
 
       {error ? <Text style={formStyles.errorText} role="alert">{error}</Text> : null}
 

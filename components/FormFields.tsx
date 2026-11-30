@@ -1,9 +1,20 @@
+import { ReactNode } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, TextInputProps, StyleProp, ViewStyle,
 } from 'react-native';
 import { colors, shadows } from '../lib/theme';
 
 // The pieces the brew and coffee forms are built from.
+
+/** A card in a form with its heading, e.g. "Brew Details". */
+export function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={formStyles.section}>
+      <Text style={formStyles.sectionTitle} role="heading">{title}</Text>
+      {children}
+    </View>
+  );
+}
 
 /** A text field with its label drawn above it; screen readers get the label on the field itself. */
 export function Field({
@@ -81,6 +92,21 @@ export const formStyles = StyleSheet.create({
     ...shadows.button,
   },
   submitText: { color: colors.surface, fontSize: 16, fontWeight: '700' },
+  // A dashed box to add something optional: a photo, a flavor profile
+  addButton: {
+    borderWidth: 1.5,
+    borderColor: colors.borderLight,
+    borderStyle: 'dashed',
+    borderRadius: 12,
+    paddingVertical: 28,
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.surfaceWarm,
+  },
+  addButtonText: { fontSize: 14, color: colors.textLight },
+  // A small red link under something to take it away again
+  removeLink: { alignSelf: 'flex-end', paddingTop: 4 },
+  removeLinkText: { fontSize: 13, color: colors.error, fontWeight: '600' },
 });
 
 const styles = StyleSheet.create({
