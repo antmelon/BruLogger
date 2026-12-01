@@ -23,7 +23,7 @@ Live at **[brulogger.vercel.app](https://brulogger.vercel.app)**. The same codeb
 - **Brew timer**: Start Timer (on My Brews, a coffee, or a past brew) picks the coffee and method, then times the brew. Tap Next at each stage (named for the method; a pour over goes Bloom, Pour 1, Pour 2 … as many pours as you make, then Drawdown) to see how long each took. Done opens Log a Brew with the coffee, method and total time filled in. Only the total is saved, and the screen stays on while it runs.
 - **Brew again**: start a new brew from a past one. It copies the coffee (if the bag isn't finished), method and recipe, leaves the tasting empty, and shows that brew's notes as a reminder.
 - **Coffees you own**: each bag once (name, roaster, origin, roast level, varietal, processing, the roaster's tasting notes, roast date, bag size), then pick it for every brew. The Coffees tab shows days since roast, brews and average rating per coffee, and how much is left from the doses you logged, with a "running low" flag. Mark a bag finished when it's gone.
-- **Scan the bag**: on a new coffee, a photo of the bag's label fills in the name, roaster, origin, roast level, varietal, process, tasting notes, roast date and bag size, ready to check and edit. Claude reads the photo, which isn't kept. Up to 10 scans a day. On the website now, and in the iPhone app from version 1.1.0.
+- **Scan the bag**: on a new coffee, a photo of the bag's label fills in the name, roaster, origin, roast level, varietal, process, tasting notes, roast date and bag size, ready to check and edit. Claude reads the photo, which isn't kept. Up to 10 scans a day. On the website, and in the iPhone app from version 1.1.0, which asks once before the first scan.
 - **Flavor profile**: score aromatics, acidity, sweetness, aftertaste and body from 1 to 5, shown as a radar chart. It's optional, so averages only include brews you actually scored.
 - **Browse your history**: search by coffee name, roaster, origin or flavor notes; filter by method, roast or minimum rating; sort by date, rating or name.
 - **Export your data**: Profile → Export Brews saves every brew with its coffee as a CSV for Numbers, Excel or Google Sheets (photos aren't included). The website downloads it; the app opens the share sheet.
@@ -211,7 +211,7 @@ The photo is never stored. Every attempt counts toward the daily limit, includin
 - **Model:** Haiku 5.5, chosen in October 2026 over Opus 5.5 after a trial on real bags: the same fields, about a 35th of the cost (around 0.03¢ a scan) and a little faster. `DEFAULT_BAG_SCAN_MODEL` in `server/bagScan.ts` sets it; the `BAG_SCAN_MODEL` env var overrides it without a code change.
 - **Credentials:** none to manage. A Vercel function gets an OIDC token that the gateway accepts. To try the model from your machine, `vercel env pull` writes one to the file you name (it expires after a few hours). The gateway's free tier doesn't serve Anthropic models, so it needs paid credit; keep auto top-up off so it can't spend more than was bought.
 - **Spend:** `vercel ai-gateway budgets list` shows the month's spend against the budget; the per-request detail is in the Vercel dashboard under AI Gateway.
-- **iPhone:** website only until app 1.1.0 (`BAG_SCAN_AVAILABLE` in `components/ScanBagButton.tsx`), which adds a camera permission text that mentions the bag.
+- **iPhone:** from app 1.1.0 (`BAG_SCAN_AVAILABLE` in `components/ScanBagButton.tsx`), whose camera and photo library permission texts mention the bag. Before the first scan the iPhone asks once (Continue or Cancel) whether the photo may go to Anthropic, as App Review guideline 5.1.2(i) requires, and remembers a yes on the phone (`lib/scanConsent.ts`). The website says it beside the button instead.
 
 ## Accessibility
 
@@ -576,6 +576,7 @@ lib/
   photos.ts             Resize before upload
   bagScan.ts            Snap the Bag: Claude's answer → coffee form fields
   scanBagPhoto.ts       Snap the Bag: sends the photo to the API
+  scanConsent.ts        Snap the Bag: the iPhone's one-time permission before the first scan
   storage.ts            Photo bucket name
   supabase.ts           Supabase client
   theme.ts              Color and shadow tokens

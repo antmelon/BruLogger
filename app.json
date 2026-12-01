@@ -3,7 +3,7 @@
     "name": "BruLogger",
     "owner": "alongo0925",
     "slug": "brulogger",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -47,8 +47,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "BruLogger uses your photo library so you can add a photo to a brew.",
-          "cameraPermission": "BruLogger uses the camera so you can take a photo of your brew.",
+          "photosPermission": "BruLogger uses your photo library so you can add a photo to a brew, or pick a photo of a coffee bag to fill in its details.",
+          "cameraPermission": "BruLogger uses the camera so you can take a photo of your brew, or photograph a coffee bag to fill in its details.",
           "microphonePermission": false
         }
       ],

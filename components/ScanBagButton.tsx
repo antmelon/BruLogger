@@ -4,16 +4,17 @@ import { CoffeeFormValues } from '../lib/form';
 import { prepareForUpload } from '../lib/photos';
 import { pickPhoto } from '../lib/photoPicker';
 import { scanBagPhoto } from '../lib/scanBagPhoto';
+import { confirmBagScan } from '../lib/scanConsent';
 import { colors } from '../lib/theme';
 import { BagIcon } from './icons';
 
 /**
- * Snap the bag is on the website for now. The iPhone app gets it with version 1.1.0, whose camera
- * permission text also mentions photographing a bag: App Review checks that the text says what
- * the camera is used for, and the 1.0 text only mentions brew photos. pickPhoto already offers
- * the camera or the library there.
+ * Snap the bag is on the website and, from app 1.1.0, the iPhone, whose camera and photo library
+ * permission texts mention the bag (App Review checks they say what each is used for). It reaches
+ * no 1.0.0 build: updates only go to builds of the app version they were published from, and this
+ * shipped with 1.1.0. Android has no app yet.
  */
-export const BAG_SCAN_AVAILABLE = Platform.OS === 'web';
+export const BAG_SCAN_AVAILABLE = Platform.OS === 'web' || Platform.OS === 'ios';
 
 /** "Scan the Bag": a photo of a coffee bag fills in the coffee's fields, which stay editable. */
 export default function ScanBagButton({ onScanned }: { onScanned: (fields: Partial<CoffeeFormValues>) => void }) {
@@ -21,6 +22,7 @@ export default function ScanBagButton({ onScanned }: { onScanned: (fields: Parti
   const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null);
 
   async function scan() {
+    if (!(await confirmBagScan())) return;
     const photo = await pickPhoto();
     if (!photo) return;
     setScanning(true);

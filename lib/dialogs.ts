@@ -10,15 +10,14 @@ export function showMessage(title: string, message: string): void {
   else Alert.alert(title, message);
 }
 
-export interface DestructiveConfirmation {
+export interface Confirmation {
   title: string;
   message: string;
-  /** The destructive button, e.g. "Delete" (native only; the browser's says OK). */
+  /** The button that goes ahead, e.g. "Delete" or "Continue" (native only; the browser's says OK). */
   confirmLabel: string;
 }
 
-/** Asks before something that can't be undone. Resolves true only if the user confirmed. */
-export function confirmDestructive({ title, message, confirmLabel }: DestructiveConfirmation): Promise<boolean> {
+function confirm({ title, message, confirmLabel }: Confirmation, style: 'default' | 'destructive'): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
   return new Promise((resolve) => {
     Alert.alert(
@@ -26,10 +25,20 @@ export function confirmDestructive({ title, message, confirmLabel }: Destructive
       message,
       [
         { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-        { text: confirmLabel, style: 'destructive', onPress: () => resolve(true) },
+        { text: confirmLabel, style, onPress: () => resolve(true) },
       ],
       // Android: tapping outside the alert closes it without pressing a button
       { cancelable: true, onDismiss: () => resolve(false) },
     );
   });
+}
+
+/** Asks before something that can't be undone. Resolves true only if the user confirmed. */
+export function confirmDestructive(confirmation: Confirmation): Promise<boolean> {
+  return confirm(confirmation, 'destructive');
+}
+
+/** Asks whether to go ahead with something that isn't destructive. Resolves true only on confirm. */
+export function confirmChoice(confirmation: Confirmation): Promise<boolean> {
+  return confirm(confirmation, 'default');
 }
