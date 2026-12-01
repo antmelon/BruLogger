@@ -4,20 +4,27 @@ import type { BrewStart } from './form';
 // The brew timer (brew/timer): a stopwatch that marks stages as you go, then opens Log a Brew with
 // the total time filled in. Only the total is saved; the stages are there while brewing.
 
-/** The stages each method usually goes through. Taps past the end are numbered ("Stage 4"). */
-const STAGES: Record<BrewMethod, string[]> = {
-  'Pour Over': ['Bloom', 'Pour', 'Drawdown'],
+/**
+ * The stages each method goes through, in order. A `repeat` step happens as many times as the
+ * brewer taps Next, numbered ("Pour 1", "Pour 2"), until they move on to the step after it.
+ */
+type PlanStep = string | { repeat: string };
+
+const PLANS: Record<BrewMethod, PlanStep[]> = {
+  'Pour Over': ['Bloom', { repeat: 'Pour' }, 'Drawdown'],
   'French Press': ['Bloom', 'Steep', 'Plunge'],
   Espresso: ['Pre-infusion', 'Extraction'],
   AeroPress: ['Bloom', 'Steep', 'Press'],
   'Cold Brew': ['Steep'],
-  Other: [],
+  Other: [{ repeat: 'Stage' }],
 };
 
 export interface Stage {
   name: string;
   /** Milliseconds on the clock when it began */
   at: number;
+  /** Which step of the method's plan it is (repeats share one) */
+  step: number;
 }
 
 /**
@@ -37,19 +44,49 @@ export function elapsedMs(t: TimerState, now: number): number {
   return t.status === 'running' && t.since !== null ? t.banked + (now - t.since) : t.banked;
 }
 
-/** What the next stage is called, given the ones so far. */
-export function nextStageName(method: BrewMethod | null, stages: Stage[]): string {
-  return (method ? STAGES[method] : [])[stages.length] ?? `Stage ${stages.length + 1}`;
+/** The stage that step `step` of the plan would be now, or null past the end. */
+function stageFor(plan: PlanStep[], step: number, stages: Stage[]): Omit<Stage, 'at'> | null {
+  const p = plan[step];
+  if (p === undefined) return null;
+  if (typeof p === 'string') return { name: p, step };
+  return { name: `${p.repeat} ${stages.filter((s) => s.step === step).length + 1}`, step };
+}
+
+/**
+ * What can begin next. `next` is the main button: the following stage, or another one while on a
+ * repeat (another pour). `moveOn` is the stage after a repeat (Drawdown), only offered while on one.
+ */
+function choices(method: BrewMethod | null, stages: Stage[]) {
+  const plan = PLANS[method ?? 'Other'];
+  const last = stages[stages.length - 1];
+  if (!last) return { next: stageFor(plan, 0, stages), moveOn: null };
+  const following = stageFor(plan, last.step + 1, stages);
+  return typeof plan[last.step] === 'string'
+    ? { next: following, moveOn: null }
+    : { next: stageFor(plan, last.step, stages), moveOn: following };
+}
+
+/** The names of what can begin next (see choices); null when there's no such stage. */
+export function upNext(method: BrewMethod | null, stages: Stage[]): { next: string | null; moveOn: string | null } {
+  const { next, moveOn } = choices(method, stages);
+  return { next: next?.name ?? null, moveOn: moveOn?.name ?? null };
 }
 
 export function startTimer(now: number, method: BrewMethod | null): TimerState {
-  return { status: 'running', banked: 0, since: now, stages: [{ name: nextStageName(method, []), at: 0 }] };
+  const first = choices(method, []).next;
+  return { status: 'running', banked: 0, since: now, stages: first ? [{ ...first, at: 0 }] : [] };
 }
 
-/** The next stage begins now. */
-export function nextStage(t: TimerState, now: number, method: BrewMethod | null): TimerState {
-  if (t.status !== 'running') return t;
-  return { ...t, stages: [...t.stages, { name: nextStageName(method, t.stages), at: elapsedMs(t, now) }] };
+/** The next stage, or with 'moveOn' the one after the repeats, begins now. */
+export function nextStage(
+  t: TimerState,
+  now: number,
+  method: BrewMethod | null,
+  which: 'next' | 'moveOn' = 'next',
+): TimerState {
+  const stage = choices(method, t.stages)[which];
+  if (t.status !== 'running' || !stage) return t;
+  return { ...t, stages: [...t.stages, { ...stage, at: elapsedMs(t, now) }] };
 }
 
 export function pauseTimer(t: TimerState, now: number): TimerState {

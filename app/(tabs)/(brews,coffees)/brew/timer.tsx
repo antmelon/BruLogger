@@ -8,8 +8,8 @@ import { BREW_METHODS, BrewMethod } from '../../../../types';
 import { NO_BREWS, NO_COFFEES, useBrews, useCoffees } from '../../../../lib/brewQueries';
 import { pickerCoffees } from '../../../../lib/coffeeStats';
 import {
-  afterTimerHref, defaultMethod, elapsedMs, formatClock, nextStage, nextStageName, pauseTimer, READY,
-  resumeTimer, stageRows, startTimer, timerSeconds,
+  afterTimerHref, defaultMethod, elapsedMs, formatClock, nextStage, pauseTimer, READY, resumeTimer,
+  stageRows, startTimer, timerSeconds, upNext,
 } from '../../../../lib/brewTimer';
 import { durationLabel } from '../../../../lib/a11y';
 import { colors } from '../../../../lib/theme';
@@ -68,11 +68,11 @@ export default function BrewTimerScreen() {
     setTimer(change(at));
   }
 
-  function next() {
-    const name = nextStageName(method, timer.stages);
-    act((at) => nextStage(timer, at, method));
+  function next(which: 'next' | 'moveOn') {
+    const name = upNext(method, timer.stages)[which];
+    act((at) => nextStage(timer, at, method, which));
     // Web and Android read the stage line out (aria-live); VoiceOver needs telling
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(name);
+    if (name && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(name);
   }
 
   function done() {
@@ -83,7 +83,7 @@ export default function BrewTimerScreen() {
   const elapsed = elapsedMs(timer, now);
   const rows = stageRows(timer, now);
   const current = rows[rows.length - 1]?.name;
-  const upNext = nextStageName(method, timer.stages);
+  const coming = upNext(method, timer.stages);
   const coffeeName = coffeeId === null ? 'New coffee' : coffees.find((c) => c.id === coffeeId)?.name;
 
   return (
@@ -106,17 +106,27 @@ export default function BrewTimerScreen() {
           {formatClock(elapsed)}
         </Text>
         <Text style={styles.stage} aria-live="polite">
-          {timer.status === 'ready' ? `Starts with ${upNext}` : timer.status === 'paused' ? `Paused: ${current}` : current}
+          {timer.status === 'ready' ? `Starts with ${coming.next}` : timer.status === 'paused' ? `Paused: ${current}` : current}
         </Text>
 
         {timer.status === 'ready' ? (
           <TimerButton label="Start" spoken="Start the timer" onPress={() => act((at) => startTimer(at, method))} primary />
         ) : timer.status === 'running' ? (
           <>
-            <TimerButton label={`Next: ${upNext}`} spoken={`Next stage: ${upNext}`} onPress={next} primary />
+            {coming.next ? (
+              <TimerButton label={`Next: ${coming.next}`} spoken={`Next stage: ${coming.next}`} onPress={() => next('next')} primary />
+            ) : (
+              <TimerButton label="Done" spoken="Done: log this brew" onPress={done} primary />
+            )}
+            {/* After the last pour */}
+            {coming.moveOn ? (
+              <View style={[styles.row, styles.moveOn]}>
+                <TimerButton label={coming.moveOn} spoken={`Next stage: ${coming.moveOn}`} onPress={() => next('moveOn')} />
+              </View>
+            ) : null}
             <View style={styles.row}>
               <TimerButton label="Pause" onPress={() => act((at) => pauseTimer(timer, at))} />
-              <TimerButton label="Done" spoken="Done: log this brew" onPress={done} />
+              {coming.next ? <TimerButton label="Done" spoken="Done: log this brew" onPress={done} /> : null}
             </View>
           </>
         ) : (
@@ -202,6 +212,7 @@ const styles = StyleSheet.create({
   stage: { fontSize: 17, fontWeight: '600', color: colors.primary, textAlign: 'center', marginBottom: 20 },
   primary: { marginBottom: 12 },
   row: { flexDirection: 'row', gap: 12 },
+  moveOn: { marginBottom: 12 },
   secondary: {
     flex: 1,
     borderWidth: 1.5,

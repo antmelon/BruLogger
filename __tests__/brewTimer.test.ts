@@ -1,6 +1,6 @@
 import {
-  afterTimerHref, defaultMethod, elapsedMs, formatClock, nextStage, nextStageName, pauseTimer, READY,
-  resumeTimer, stageRows, startTimer, timerSeconds, timerStart,
+  afterTimerHref, defaultMethod, elapsedMs, formatClock, nextStage, pauseTimer, READY, resumeTimer,
+  stageRows, startTimer, timerSeconds, timerStart, upNext,
 } from '../lib/brewTimer';
 import { BASE_BREW } from './fixtures';
 
@@ -33,27 +33,50 @@ describe('the clock', () => {
 });
 
 describe('stages', () => {
+  const names = (t: ReturnType<typeof startTimer>) => t.stages.map((s) => s.name);
+
   it("starts with the method's first stage", () => {
-    expect(startTimer(0, 'Pour Over').stages).toEqual([{ name: 'Bloom', at: 0 }]);
-    expect(startTimer(0, 'Espresso').stages).toEqual([{ name: 'Pre-infusion', at: 0 }]);
+    expect(names(startTimer(0, 'Pour Over'))).toEqual(['Bloom']);
+    expect(names(startTimer(0, 'Espresso'))).toEqual(['Pre-infusion']);
+    expect(startTimer(0, 'Pour Over').stages[0].at).toBe(0);
   });
 
-  it("goes through the method's stages, then numbers any more", () => {
+  it("goes through the method's stages, then has nothing next", () => {
+    let t = startTimer(0, 'AeroPress');
+    expect(upNext('AeroPress', t.stages)).toEqual({ next: 'Steep', moveOn: null });
+    t = nextStage(t, 30 * S, 'AeroPress');
+    t = nextStage(t, 90 * S, 'AeroPress');
+    expect(names(t)).toEqual(['Bloom', 'Steep', 'Press']);
+    expect(upNext('AeroPress', t.stages)).toEqual({ next: null, moveOn: null });
+    expect(nextStage(t, 100 * S, 'AeroPress')).toBe(t);
+  });
+
+  it('numbers the pours of a pour over, as many as you like, then moves on to drawdown', () => {
     let t = startTimer(0, 'Pour Over');
-    expect(nextStageName('Pour Over', t.stages)).toBe('Pour');
+    expect(upNext('Pour Over', t.stages)).toEqual({ next: 'Pour 1', moveOn: null });
     t = nextStage(t, 45 * S, 'Pour Over');
-    expect(nextStageName('Pour Over', t.stages)).toBe('Drawdown');
-    t = nextStage(t, 120 * S, 'Pour Over');
-    expect(nextStageName('Pour Over', t.stages)).toBe('Stage 4');
-    expect(t.stages).toEqual([
-      { name: 'Bloom', at: 0 }, { name: 'Pour', at: 45 * S }, { name: 'Drawdown', at: 120 * S },
+    expect(upNext('Pour Over', t.stages)).toEqual({ next: 'Pour 2', moveOn: 'Drawdown' });
+    t = nextStage(t, 75 * S, 'Pour Over');
+    t = nextStage(t, 105 * S, 'Pour Over');
+    expect(upNext('Pour Over', t.stages)).toEqual({ next: 'Pour 4', moveOn: 'Drawdown' });
+    t = nextStage(t, 135 * S, 'Pour Over', 'moveOn');
+    expect(t.stages.map(({ name, at }) => [name, at / S])).toEqual([
+      ['Bloom', 0], ['Pour 1', 45], ['Pour 2', 75], ['Pour 3', 105], ['Drawdown', 135],
     ]);
+    expect(upNext('Pour Over', t.stages)).toEqual({ next: null, moveOn: null });
   });
 
-  it('numbers the stages of a method without named ones', () => {
-    const t = startTimer(0, 'Other');
-    expect(t.stages).toEqual([{ name: 'Stage 1', at: 0 }]);
-    expect(nextStageName('Other', t.stages)).toBe('Stage 2');
+  it('only moves on to drawdown from a pour', () => {
+    const bloom = startTimer(0, 'Pour Over');
+    expect(nextStage(bloom, 10 * S, 'Pour Over', 'moveOn')).toBe(bloom);
+  });
+
+  it('numbers the stages of a method without named ones, with no end', () => {
+    let t = startTimer(0, 'Other');
+    t = nextStage(t, 10 * S, 'Other');
+    expect(names(t)).toEqual(['Stage 1', 'Stage 2']);
+    expect(upNext('Other', t.stages)).toEqual({ next: 'Stage 3', moveOn: null });
+    expect(names(startTimer(0, null))).toEqual(['Stage 1']);
   });
 
   it('only moves on while running', () => {

@@ -45,7 +45,7 @@ A Brew's yield divided by its dose, written 1:16 (16 g of yield per gram of coff
 Starting a new Brew from a past one: it copies the Coffee (unless that bag is finished), the BrewMethod and the Brew Parameters, but not the Rating, FlavorProfile, Flavor Notes or Photo. The past Brew's General Notes are shown as a reminder, not copied.
 
 ### Brew Timer
-A stopwatch for making a Brew that marks its stages as they begin (for a Pour Over: Bloom, Pour, Drawdown). Done starts a new Brew with the Coffee, BrewMethod and brew time filled in. Only the total time is kept.
+A stopwatch for making a Brew that marks its stages as they begin (for a Pour Over: Bloom, then as many numbered pours as the brewer taps, Pour 1, Pour 2 …, then Drawdown). Done starts a new Brew with the Coffee, BrewMethod and brew time filled in. Only the total time is kept.
 
 ### Photo
 An optional single image attached to a Brew, stored in the private `brew-photos` Supabase Storage bucket. Only its owner can view, upload or delete it; the app shows it through a short-lived signed link.
